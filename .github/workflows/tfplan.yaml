@@ -65,6 +65,8 @@ jobs:
         with:
           role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+      - name: Check state access
+        run: aws s3api head-object --bucket uptime-monitor-bucket-s3 --key uptime-monitor/prod/terraform.tfstate
 
       - name: Verify AWS identity
         run: aws sts get-caller-identity
