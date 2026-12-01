@@ -28,6 +28,13 @@ jobs:
       - name: Format check
         run: terraform fmt -check -recursive
 
+
+      - name: Check state access
+        run: |
+              aws s3api head-object \
+                --bucket uptime-monitor-bucket-s3 \
+                --key uptime-monitor/prod/terraform.tfstate
+
       - name: Init (no backend needed to validate)
         run: terraform init -backend=false -input=false
 
