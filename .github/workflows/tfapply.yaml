@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   apply:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/terraform-changes'
     runs-on: ubuntu-latest
-    environment: production   
+    environment: test  
     defaults:
       run:
         working-directory: terraform
@@ -38,7 +38,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "^"1.14.9"
+          terraform_version: "1.14.9"
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
