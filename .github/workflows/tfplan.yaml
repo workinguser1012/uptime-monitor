@@ -4,6 +4,14 @@ name: terraform-plan
 on:
   workflow_dispatch:
 
+  push:
+    branches:
+      - terraform-changes
+    paths:
+    -  "terraform/**"
+    - ".github/workflows/tf*.yaml"
+
+
   pull_request:
     paths:
       - "terraform/**"
@@ -65,6 +73,7 @@ jobs:
         with:
           role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          
       - name: Check state access
         run: aws s3api head-object --bucket uptime-monitor-bucket-s3 --key uptime-monitor/prod/terraform.tfstate
 
