@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Work out the image tag
-        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+        run: echo "TAG=${GITHUB_SHA::7}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
 
       - name: Build the ${{ matrix.service }} image
         run: docker build --build-arg GIT_SHA="$TAG" -t uptime-monitor-${{ matrix.service }}:$TAG ./${{ matrix.service }}
@@ -34,7 +34,7 @@ jobs:
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Push the image (skip if this tag already exists)
+      - name: Push the image 
         run: |
           REPO=uptime-monitor-${{ matrix.service }}
           if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$TAG" > /dev/null 2>&1; then
