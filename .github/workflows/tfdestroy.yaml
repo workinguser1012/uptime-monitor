@@ -20,7 +20,7 @@ jobs:
   destroy:
     if: ${{ inputs.confirm == 'destroy' }}
     runs-on: ubuntu-latest
-    environment: production
+    environment: test
     defaults:
       run:
         working-directory: terraform
