@@ -2,7 +2,9 @@ name: app
 
 on:
   push:
-    branches: [main]
+    branches: 
+     - main
+     - terraform-changes 
   workflow_dispatch:
 
 jobs:
