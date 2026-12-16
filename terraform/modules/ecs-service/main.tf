@@ -59,15 +59,17 @@ resource "aws_ecs_task_definition" "this" {
       essential = true
 
       portMappings = [
-        {
-          containerPort = var.container_port
-          hostPort      = var.container_port
+        for p in(var.container_port == null ? [] : [var.container_port]) : {
+          containerPort = p
+          hostPort      = p
           protocol      = "tcp"
         }
       ]
 
-      environment = [for k, v in var.environment : { name = k, value = v }]
 
+
+      environment = [for k, v in var.environment : { name = k, value = v }]
+      secrets     = [for k, v in var.secrets : { name = k, valueFrom = v }]
       logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -107,5 +109,22 @@ resource "aws_ecs_service" "this" {
     rollback = true
   }
 
-  depends_on = [aws_iam_role_policy_attachment.execution]
+  depends_on = [aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy.secrets
+  ]
+}
+
+resource "aws_iam_role_policy" "secrets" {
+  count = length(var.secrets) > 0 ? 1 : 0
+  name  = "read-secrets"
+  role  = aws_iam_role.execution.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "secretsmanager:GetSecretValue"
+      Resource = values(var.secrets)
+    }]
+  })
 }

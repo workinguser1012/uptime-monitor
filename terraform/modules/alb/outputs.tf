@@ -10,7 +10,7 @@ output "zone_id" {
   value = aws_lb.alb.zone_id
 }
 
-output "target_group_arn" {
-  value      = aws_lb_target_group.frontend.arn
-  depends_on = [aws_lb_listener.https]
+output "api_target_group_arn" {
+  value      = aws_lb_target_group.api.arn
+  depends_on = [aws_lb_listener_rule.api]
 }

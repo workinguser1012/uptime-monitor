@@ -27,3 +27,13 @@ variable "frontend_image" {
   type        = string
   description = "Full ECR image URI ending in the git -SHA tag"
 }
+
+variable "api_image" {
+  type        = string
+  description = "Full ECR image URI ending in the git SHA tag"
+}
+
+variable "worker_image" {
+  type        = string
+  description = "Full ECR image URI ending in the git SHA tag"
+}

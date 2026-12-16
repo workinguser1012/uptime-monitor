@@ -26,10 +26,6 @@ variable "image" {
   type = string
 }
 
-variable "container_port" {
-  type = number
-}
-
 variable "cpu" {
   type    = number
   default = 256
@@ -64,4 +60,16 @@ variable "alb_sg_id" {
 variable "target_group_arn" {
   type    = string
   default = null
+}
+
+# null for a service with no port, such as the worker
+variable "container_port" {
+  type    = number
+  default = null
+}
+
+# environment variable name => ARN of a Secrets Manager secret
+variable "secrets" {
+  type    = map(string)
+  default = {}
 }

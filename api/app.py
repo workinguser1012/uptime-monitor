@@ -2,6 +2,7 @@ import logging
 import os
 import socket
 from urllib.parse import urlparse
+import time
 
 import psycopg
 from flask import Flask, jsonify, request
@@ -14,6 +15,31 @@ MAX_SITES = 20
 
 def db():
     return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS sites (
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL,
+  url TEXT NOT NULL UNIQUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS checks (
+  id BIGSERIAL PRIMARY KEY, site_id INT NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT now(), up BOOLEAN NOT NULL,
+  status_code INT, latency_ms INT, error TEXT);
+CREATE INDEX IF NOT EXISTS checks_site_time ON checks (site_id, checked_at DESC);
+"""
+
+def init_db(retries=30, delay=2):
+    for _ in range(retries):
+        try:
+            with db() as conn:
+                conn.execute(SCHEMA)
+            app.logger.info("database ready")
+            return
+        except Exception as exc:
+            app.logger.warning("database not ready (%s), retrying", type(exc).__name__)
+            time.sleep(delay)
+    raise RuntimeError("database never became ready")
+
+init_db()
 
 
 def valid_url(url: str) -> bool:
