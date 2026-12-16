@@ -42,6 +42,7 @@ jobs:
 
       
       - name: Destroy
-        run: terraform destroy -input=false -auto-approve -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:destroy-placeholder" \
-          -var "api_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-api:destroy-placeholder" \
+        run: |
+         terraform destroy -input=false -auto-approve -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:destroy-placeholder" \
+         -var "api_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-api:destroy-placeholder" \
          -var "worker_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-worker:destroy-placeholder"
