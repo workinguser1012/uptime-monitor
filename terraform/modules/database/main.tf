@@ -17,7 +17,7 @@ resource "aws_db_instance" "this" {
   allocated_storage = 20
   db_name           = "mydb"
   engine            = "postgres"
-  engine_version    = "16.0"
+  engine_version    = "14.25"
   instance_class    = "db.t3.micro"
   username          = var.db_name
   password          = var.db_name
