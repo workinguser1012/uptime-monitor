@@ -60,7 +60,7 @@ jobs:
 
       - name: Plan
         run: |
-          terraform plan -input=false \
+          terraform plan -input=false -out=tfplan \
           -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:plan-placeholder" \
           -var "api_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-api:plan-placeholder" \
           -var "worker_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-worker:plan-placeholder"
