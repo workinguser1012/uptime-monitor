@@ -21,7 +21,7 @@ jobs:
   apply:
     if: github.ref == 'refs/heads/terraform-changes'
     runs-on: ubuntu-latest
-    environment: test  
+    environment: production  
     defaults:
       run:
         working-directory: terraform
