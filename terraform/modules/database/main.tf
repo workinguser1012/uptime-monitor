@@ -20,7 +20,7 @@ resource "aws_db_instance" "this" {
   engine_version    = "14.25"
   instance_class    = "db.t3.micro"
   username          = var.db_name
-  password          = var.db_name
+  password          = random_password.db.result
   storage_encrypted = true
 
 
