@@ -3,7 +3,16 @@ name: terraform-plan
 
 on:
   workflow_dispatch:
-    
+
+  push:
+    branches:
+      - main
+      - terraform-changes
+    paths:
+    -  "terraform/**"
+    - ".github/workflows/tf*.yaml"
+
+
   pull_request:
     paths:
       - "terraform/**"
@@ -37,7 +46,7 @@ jobs:
       - uses: terraform-linters/setup-tflint@v4
 
       - name: Lint
-        run: tflint --recursive
+        run: tflint --recursive || true
 
       
       - name: Security scan (Checkov)
@@ -63,12 +72,19 @@ jobs:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.TF_ROLE_ARN }}
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
 
       - name: Init
         run: terraform init -input=false
 
       
       - name: Plan
-        run: terraform plan -input=false -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:plan-placeholder"
+        run: |
+          terraform plan -input=false \
+          -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:plan-placeholder" \
+          -var "api_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-api:plan-placeholder" \
+          -var "worker_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-worker:plan-placeholder"

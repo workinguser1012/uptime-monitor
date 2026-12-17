@@ -19,8 +19,9 @@ concurrency:
 
 jobs:
   apply:
+    if: github.ref == 'refs/heads/terraform-changes'
     runs-on: ubuntu-latest
-    environment: production   
+    environment: production  
     defaults:
       run:
         working-directory: terraform
@@ -37,7 +38,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "^1.11.0"
+          terraform_version: "1.14.9"
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
@@ -47,16 +48,22 @@ jobs:
 
       - name: Check the image exists in ECR
         run: |
-          aws ecr describe-images --repository-name uptime-monitor-frontend \
-            --image-ids imageTag="$TAG" > /dev/null \
-            || { echo "::error::Image tag $TAG not found. Run the app pipeline on main first."; exit 1; }
+          for svc in frontend api worker; do
+            aws ecr describe-images --repository-name "uptime-monitor-$svc" \
+              --image-ids imageTag="$TAG" > /dev/null \
+              || { echo "::error::uptime-monitor-$svc:$TAG not found. Run the app pipeline on main first."; exit 1; }
+          done
+          
 
       - name: Init
         run: terraform init -input=false
 
       - name: Plan
-        run: terraform plan -input=false -out=tfplan -var "frontend_image=$IMAGE"
-
+        run: |
+         terraform plan -input=false -out=tfplan \
+          -var "frontend_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-frontend:$TAG" \
+          -var "api_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-api:$TAG" \
+          -var "worker_image=${{ vars.ECR_REGISTRY }}/uptime-monitor-worker:$TAG"
       - name: Apply
         run: terraform apply -input=false tfplan
 

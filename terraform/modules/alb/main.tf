@@ -75,3 +75,30 @@ resource "aws_lb_listener" "http" {
     }
   }
 }
+resource "aws_lb_target_group" "api" {
+  target_type = "ip"
+  port        = 8000
+  protocol    = "HTTP"
+  vpc_id      = var.vpc_id
+
+  health_check {
+    path    = "/health"
+    matcher = "200"
+  }
+}
+
+resource "aws_lb_listener_rule" "api" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.api.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/api/*"]
+    }
+  }
+}
