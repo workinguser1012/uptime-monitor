@@ -45,7 +45,7 @@ module "frontend" {
 
   attach_to_alb    = true
   alb_sg_id        = module.alb.alb_sg_id
-  target_group_arn = module.alb.api_target_group_arn
+  target_group_arn = module.alb.target_group_arn
 }
 
 resource "aws_route53_record" "app" {
